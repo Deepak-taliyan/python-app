@@ -60,22 +60,4 @@ jobs:
           username: ec2-user
           password: deepaktaliyan
           script: |
-            docker network inspect app-net || docker network create app-net -d bridge
-            docker stop mysql || true
-            docker rm mysql || true
-           
-            docker run -d --network app-net --name mysql \
-             -e MYSQL_ROOT_PASSWORD=root
-             -e MYSQL_DATABASE=mydb
-             mysql
-            sleep 40
-            docker logs mysql || true  
-            docker stop python || true
-            docker rm python || true
-            docker run -d -p 5002:5002 --network app-net --name python \
-             -e MYSQL_USER=root \
-             -e MYSQL_HOST=mysql \
-             -e MYSQL_PASS=root \
-             -e MYSQL_DB=mydb \
-             deepaktaliyan123/python:${{ github.sha}}
-            
+            mkdir spiderman 
