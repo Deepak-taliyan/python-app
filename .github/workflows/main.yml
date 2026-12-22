@@ -61,30 +61,4 @@ jobs:
           password: deepaktaliyan
           script: |
             echo "hiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii"
-            docker network inspect app-net || docker network create app-net -d bridge
-            docker stop mysql || true
-            docker rm mysql || true
-            docker stop python || true
-            docker rm python || true
-
-            docker run -d -e MYSQL_ROOT_PASSWORD=${{secrets.mysqlpassword}} -e MYSQL_DATABASE=${{secrets.mysqldatabase}} --name mysql --network app-net mysql
-            sleep 40
-            docker pull ${{secrets.dockerusername}}/python:${{ github.sha }}
-            docker run -d -p 5002:5002 --network app-net --name python \
-             -e MYSQL_HOST=mysql \
-             -e MYSQL_PASSWORD=${{secrets.mysqlpassword}} \
-             -e MYSQL_USER=${{secrets.mysqlusername}} \
-             -e MYSQL_DB=${{secrets.mysqldatabase}} \
-             ${{secrets.dockerusername}}/python:${{ github.sha }}
-
-             if curl -sf http://${{secrets.ec2pubip}}:5002/ then;
-               echo "application is successfully live"
-             else
-               echo " application is failed to live "
-               docker logs python || true 
-             fi
-
-
-
-
-
+            
