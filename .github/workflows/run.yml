@@ -60,4 +60,8 @@ jobs:
           username: ec2-user
           password: deepaktaliyan
           script: |
-            mkdir spiderman 
+            docker rm -f mysql || true 
+            docker network inspect app-net || docker network create app-net -d bridge
+            docker rm -f python || true
+            docker run -d -e  MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=mydb --network app-net --name mysql mysql
+
