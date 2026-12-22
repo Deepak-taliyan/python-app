@@ -64,5 +64,6 @@ jobs:
             docker network inspect app-net || docker network create app-net -d bridge
             docker rm -f python || true
             docker run -d -e  MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=mydb --network app-net --name mysql mysql
-            docker run -d -p 5002:5002 --network app-net --name python -e MUSQL_HOST=mysql -e MYSQL_USER=root -e MYSQL_PASSWORD=root -e MYSQL_DB=mydb deepaktaliyan123/python:${{ github.sha}}
+            sleep 60
+            docker run -d -p 5002:5002 --network app-net --name python -e MySQL_HOST=mysql -e MYSQL_USER=root -e MYSQL_PASSWORD=root -e MYSQL_DB=mydb deepaktaliyan123/python:${{ github.sha}}
 
