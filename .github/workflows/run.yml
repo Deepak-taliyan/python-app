@@ -51,7 +51,7 @@ jobs:
       - name: push image to dockerhub
         run: |
             docker push deepaktaliyan123/python:${{ github.sha }} 
-            echo " yaha tak shi hai"
+            
 
       - name: ssh to ec2
         uses: appleboy/ssh-action@v1.0.3
@@ -63,12 +63,19 @@ jobs:
             docker network inspect app-net || docker network create app-net -d bridge
             docker stop mysql || true
             docker rm mysql || true
-            docker stop python || true
-            docker rm python || true 
+           
             docker run -d --network app-net --name mysql \
              -e MYSQL_ROOT_PASSWORD=root
              -e MYSQL_DATABASE=mydb
              mysql
             sleep 40
             docker logs mysql || true  
+            docker stop python || true
+            docker rm python || true
+            docker run -d -p 5002:5002 --network app-net --name python \
+             -e MYSQL_USER=root \
+             -e MYSQL_HOST=mysql \
+             -e MYSQL_PASS=root \
+             -e MYSQL_DB=mydb \
+             deepaktaliyan123/python:${{ github.sha}}
             
