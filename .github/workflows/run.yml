@@ -60,6 +60,7 @@ jobs:
           username: ec2-user
           password: deepaktaliyan
           script: |
+                docker network inspect app-network || docker network create app-network -d bridge
                 if curl -sf http://localhost:5002/ >/dev/null; then
                    echo " blue is up "
                    docker run -d -p 5003:5002 -e MYSQL_HOST=mysql -e MYSQL_USER=root -e MYSQL_PASSWORD=root -e MYSQL_DB=mydb --network app-network --name pythongreen deepaktaliyan123/python:${{ github.sha }}
@@ -78,9 +79,9 @@ jobs:
 
 
                      docker rm -f mysql || true 
-                     docker network inspect app-net || docker network create app-net -d bridge
+                     
                      docker rm -f python || true
                      docker run -d -e  MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=mydb --network app-net --name mysql mysql
                      sleep 60
-                     docker run -d -p 5002:5002 --network app-net --name pythonblue -e MYSQL_HOST=mysql -e MYSQL_USER=root -e MYSQL_PASSWORD=root -e MYSQL_DB=mydb deepaktaliyan123/python:${{ github.sha}}
+                     docker run -d -p 5002:5002 --network app-network --name pythonblue -e MYSQL_HOST=mysql -e MYSQL_USER=root -e MYSQL_PASSWORD=root -e MYSQL_DB=mydb deepaktaliyan123/python:${{ github.sha}}
                  fi
