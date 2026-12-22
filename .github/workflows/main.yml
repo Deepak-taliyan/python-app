@@ -67,14 +67,14 @@ jobs:
             docker stop python || true
             docker rm python || true
 
-            docker run -d -e MYSQL_ROOT_PASSWORD= ${{secrets.mysqlpassword}} -e MYSQL_DATABASE= ${{secrets.mysqldatabase}} --name mysql --network app-net mysql
+            docker run -d -e MYSQL_ROOT_PASSWORD=${{secrets.mysqlpassword}} -e MYSQL_DATABASE=${{secrets.mysqldatabase}} --name mysql --network app-net mysql
             sleep 40
             docker pull ${{secrets.dockerusername}}/python:${GITHUB_SHA::7}
             docker run -d -p 5002:5002 --network app-net --name python \
              -e MYSQL_HOST=mysql \
-             -e MYSQL_PASSWORD= ${{secrets.mysqlpassword}} \
-             -e MYSQL_USER= ${{secrets.mysqlusername}} \
-             -e MYSQL_DB= ${{secrets.mysqldatabase}} \
+             -e MYSQL_PASSWORD=${{secrets.mysqlpassword}} \
+             -e MYSQL_USER=${{secrets.mysqlusername}} \
+             -e MYSQL_DB=${{secrets.mysqldatabase}} \
              ${{secrets.dockerusername}}/python:${GITHUB_SHA::7}
 
              if curl -sf http://${{secrets.ec2pubip}}:5002/ then;
