@@ -1,0 +1,87 @@
+name: python
+on:
+  push:
+    branches: main
+jobs:
+  simple:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout first
+        uses: actions/checkout@v7
+
+      - name: setup python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: 3.14
+
+      - name: build docker image
+        run: docker build -t ${{secrets.dockerusername}}/python:${GITHUB_SHA::7} .
+
+      - name: test that app
+        run: |
+          docker network create app-net -d bridge
+          docker run -d --network app-net --name mysql \
+            -e MYSQL_ROOT_PASSWORD=${{secrets.mysqlpassword}} \
+            -e MYSQL_DATABASE=${{secrets.mysqldatabase}} \
+            mysql
+          sleep 60 
+
+          docker run -d -p 5002:5002 --network app-net --name python \
+            -e MYSQL_HOST=mysql \
+            -e MYSQL_PASSWORD=${{secrets.mysqlpassword}} \
+            -e MYSQL_USER=${{secrets.mysqluser}} \
+            -e MYSQL_DB=${{secrets.mysqldatabase}} \
+            ${{secrets.dockerusername}}/python:${GITHUB_SHA::7}
+
+          sleep 60
+          if curl -sf http://127.0.0.1:5002/ > /dev/null; then
+           echo "app is running on port 5002"
+          else
+           echo " app is not running something happened into app"
+           docker logs python || true
+           exit 1
+          fi
+      - name: login to docker 
+        uses: docker/login-action@v4.8.0
+        with:
+          username: ${{secrets.dockerusername}}
+          password: ${{secrets.dockerpassword}}
+
+
+      - name: push image to dockerhub
+        run: docker push ${{secrets.dockerusername}}/python:${GITHUB_SHA::7} 
+
+      - name: ssh to ec2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{secrets.ec2pubip}}
+          username: ${{secrets.usernameec2}}
+          password: deepaktaliyan
+          script: |
+            docker network inspect app-net || docker network create app-net -d bridge
+            docker stop mysql || true
+            docker rm mysql || true
+            docker stop python || true
+            docker rm python || true
+
+            docker run -d -e MYSQL_ROOT_PASSWORD= ${{secrets.mysqlpassword}} -e MYSQL_DATABASE= ${{secrets.mysqldatabase}} --name mysql --network app-net mysql
+            sleep 40
+            docker pull ${{secrets.dockerusername}}/python:${GITHUB_SHA::7}
+            docker run -d -p 5002:5002 --network app-net --name python \
+             -e MYSQL_HOST=mysql \
+             -e MYSQL_PASSWORD= ${{secrets.mysqlpassword}} \
+             -e MYSQL_USER= ${{secrets.mysqlusername}} \
+             -e MYSQL_DB= ${{secrets.mysqldatabase}} \
+             ${{secrets.dockerusername}}/python:${GITHUB_SHA::7}
+
+             if curl -sf http://${{secrets.ec2pubip}}:5002/ then;
+               echo "application is successfully live"
+             else
+               echo " application is failed to live "
+               docker logs python || true 
+             fi
+
+
+
+
+
