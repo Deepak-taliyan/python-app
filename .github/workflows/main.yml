@@ -49,8 +49,8 @@ jobs:
 
 
       - name: push image to dockerhub
-        run: docker push ${{secrets.dockerusername}}/python:${GITHUB_SHA::7} \
-          echo " yaha tak shi hai"
+        run: docker push ${{secrets.dockerusername}}/python:${GITHUB_SHA::7} 
+            echo " yaha tak shi hai"
 
       - name: ssh to ec2
         uses: appleboy/ssh-action@v1.0.3
