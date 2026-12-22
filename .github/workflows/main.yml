@@ -60,5 +60,10 @@ jobs:
           username: ec2-user
           password: deepaktaliyan
           script: |
-            echo "hiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii"
+            docker network inspect app-net || docker network create app-net -d bridge
+            docker stop mysql || true
+            docker rm mysql || true
+            docker stop python || true
+            docker rm python || true 
+            
             
