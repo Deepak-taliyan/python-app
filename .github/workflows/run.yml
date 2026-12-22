@@ -15,23 +15,23 @@ jobs:
           python-version: 3.14
 
       - name: build docker image
-        run: docker build -t ${{secrets.dockerusername}}/python:${{ github.sha }} .
+        run: docker build -t deepaktaliyan123/python:${{ github.sha }} .
 
       - name: test that app
         run: |
           docker network create app-net -d bridge
           docker run -d --network app-net --name mysql \
-            -e MYSQL_ROOT_PASSWORD=${{secrets.mysqlpassword}} \
-            -e MYSQL_DATABASE=${{secrets.mysqldatabase}} \
+            -e MYSQL_ROOT_PASSWORD=root \
+            -e MYSQL_DATABASE=mydb \
             mysql
           sleep 60 
 
           docker run -d -p 5002:5002 --network app-net --name python \
             -e MYSQL_HOST=mysql \
-            -e MYSQL_PASSWORD=${{secrets.mysqlpassword}} \
-            -e MYSQL_USER=${{secrets.mysqluser}} \
-            -e MYSQL_DB=${{secrets.mysqldatabase}} \
-            ${{secrets.dockerusername}}/python:${{ github.sha }}
+            -e MYSQL_PASSWORD=root \
+            -e MYSQL_USER=root \
+            -e MYSQL_DB=mydb \
+            deepaktaliyan123/python:${{ github.sha }}
 
           sleep 60
           if curl -sf http://127.0.0.1:5002/ > /dev/null; then
@@ -44,19 +44,19 @@ jobs:
       - name: login to docker 
         uses: docker/login-action@v4.8.0
         with:
-          username: ${{secrets.dockerusername}}
-          password: ${{secrets.dockerpassword}}
+          username: deepaktaliyan123
+          password: deepjaat701
 
 
       - name: push image to dockerhub
         run: |
-            docker push ${{secrets.dockerusername}}/python:${{ github.sha }} 
+            docker push deepaktaliyan123/python:${{ github.sha }} 
             echo " yaha tak shi hai"
 
       - name: ssh to ec2
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{secrets.ec2pubip}}
+          host: 204.236.254.10
           username: ec2-user
           password: deepaktaliyan
           script: |
