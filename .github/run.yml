@@ -1,0 +1,69 @@
+name: python
+on:
+  push:
+    branches: main
+jobs:
+  simple:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout first
+        uses: actions/checkout@v7
+
+      - name: setup python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: 3.14
+
+      - name: build docker image
+        run: docker build -t deepaktaliyan123/python:${{ github.sha }} .
+
+      - name: test that app
+        run: |
+          docker network create app-net -d bridge
+          docker run -d --network app-net --name mysql \
+            -e MYSQL_ROOT_PASSWORD=root \
+            -e MYSQL_DATABASE=mydb \
+            mysql
+          sleep 60 
+
+          docker run -d -p 5002:5002 --network app-net --name python \
+            -e MYSQL_HOST=mysql \
+            -e MYSQL_PASSWORD=root \
+            -e MYSQL_USER=root \
+            -e MYSQL_DB=mydb \
+            deepaktaliyan123/python:${{ github.sha }}
+
+          sleep 60
+          if curl -sf http://127.0.0.1:5002/ > /dev/null; then
+           echo "app is running on port 5002"
+          else
+           echo " app is not running something happened into app"
+           docker logs python || true
+           exit 1
+          fi
+      - name: login to docker 
+        uses: docker/login-action@v4.8.0
+        with:
+          username: deepaktaliyan123
+          password: deepjaat701
+
+
+      - name: push image to dockerhub
+        run: |
+            docker push deepaktaliyan123/python:${{ github.sha }} 
+            
+
+      - name: ssh to ec2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: 54.145.99.149
+          username: ec2-user
+          password: deepaktaliyan
+          script: |
+            docker rm -f mysql || true 
+            docker network inspect app-net || docker network create app-net -d bridge
+            docker rm -f python || true
+            docker run -d -e  MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=mydb --network app-net --name mysql mysql
+            sleep 60
+            docker run -d -p 5002:5002 --network app-net --name python -e MYSQL_HOST=mysql -e MYSQL_USER=root -e MYSQL_PASSWORD=root -e MYSQL_DB=mydb deepaktaliyan123/python:${{ github.sha}}
+
