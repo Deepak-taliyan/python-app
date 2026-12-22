@@ -65,5 +65,5 @@ jobs:
             docker rm -f python || true
             docker run -d -e  MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=mydb --network app-net --name mysql mysql
             sleep 60
-            docker run -d -p 5002:5002 --network app-net --name python -e MySQL_HOST=mysql -e MYSQL_USER=root -e MYSQL_PASSWORD=root -e MYSQL_DB=mydb deepaktaliyan123/python:${{ github.sha}}
+            docker run -d -p 5002:5002 --network app-net --name python -e MYSQL_HOST=mysql -e MYSQL_USER=root -e MYSQL_PASSWORD=root -e MYSQL_DB=mydb deepaktaliyan123/python:${{ github.sha}}
 
