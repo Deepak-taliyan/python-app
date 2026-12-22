@@ -65,5 +65,10 @@ jobs:
             docker rm mysql || true
             docker stop python || true
             docker rm python || true 
-            
+            docker run -d --network app-net --name mysql \
+             -e MYSQL_ROOT_PASSWORD=root
+             -e MYSQL_DATABASE=mydb
+             mysql
+            sleep 40
+            docker logs mysql || true  
             
