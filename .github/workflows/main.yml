@@ -15,7 +15,7 @@ jobs:
           python-version: 3.14
 
       - name: build docker image
-        run: docker build -t ${{secrets.dockerusername}}/python:${GITHUB_SHA::7} .
+        run: docker build -t ${{secrets.dockerusername}}/python:${{ github.sha }} .
 
       - name: test that app
         run: |
@@ -31,7 +31,7 @@ jobs:
             -e MYSQL_PASSWORD=${{secrets.mysqlpassword}} \
             -e MYSQL_USER=${{secrets.mysqluser}} \
             -e MYSQL_DB=${{secrets.mysqldatabase}} \
-            ${{secrets.dockerusername}}/python:${GITHUB_SHA::7}
+            ${{secrets.dockerusername}}/python:${{ github.sha }}
 
           sleep 60
           if curl -sf http://127.0.0.1:5002/ > /dev/null; then
@@ -50,7 +50,7 @@ jobs:
 
       - name: push image to dockerhub
         run: |
-            docker push ${{secrets.dockerusername}}/python:${GITHUB_SHA::7} 
+            docker push ${{secrets.dockerusername}}/python:${{ github.sha }} 
             echo " yaha tak shi hai"
 
       - name: ssh to ec2
@@ -69,13 +69,13 @@ jobs:
 
             docker run -d -e MYSQL_ROOT_PASSWORD=${{secrets.mysqlpassword}} -e MYSQL_DATABASE=${{secrets.mysqldatabase}} --name mysql --network app-net mysql
             sleep 40
-            docker pull ${{secrets.dockerusername}}/python:${GITHUB_SHA::7}
+            docker pull ${{secrets.dockerusername}}/python:${{ github.sha }}
             docker run -d -p 5002:5002 --network app-net --name python \
              -e MYSQL_HOST=mysql \
              -e MYSQL_PASSWORD=${{secrets.mysqlpassword}} \
              -e MYSQL_USER=${{secrets.mysqlusername}} \
              -e MYSQL_DB=${{secrets.mysqldatabase}} \
-             ${{secrets.dockerusername}}/python:${GITHUB_SHA::7}
+             ${{secrets.dockerusername}}/python:${{ github.sha }}
 
              if curl -sf http://${{secrets.ec2pubip}}:5002/ then;
                echo "application is successfully live"
