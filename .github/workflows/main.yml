@@ -55,7 +55,7 @@ jobs:
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{secrets.ec2pubip}}
-          username: ${{secrets.usernameec2}}
+          username: ec2-user
           password: deepaktaliyan
           script: |
             docker network inspect app-net || docker network create app-net -d bridge
