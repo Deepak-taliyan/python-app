@@ -81,7 +81,7 @@ jobs:
                      docker rm -f mysql || true 
                      
                      docker rm -f python || true
-                     docker run -d -e  MYSQL_ROOT_PASSWORD=${{secrets.mysqlpassword}} -e MYSQL_DATABASE=${{secrets.mysqldatabase}} --network app-network --name mysql mysql
+          docker run -d -e  MYSQL_ROOT_PASSWORD=${{secrets.mysqlpassword}} -e MYSQL_DATABASE=${{secrets.mysqldatabase}} -v flaskdata:/var/lib/mysql --network app-network --name mysql mysql
                      sleep 60
                      docker run -d -p 5002:5002 --network app-network --name pythonblue -e MYSQL_HOST=${{secrets.mysqlhost}} -e MYSQL_USER=${{secrets.mysqluser}} -e MYSQL_PASSWORD=${{secrets.mysqlpassword}} -e MYSQL_DB=${{secrets.mysqldatabase}} ${{secrets.dockerusername}}/python:${{ github.sha }}
                  fi
